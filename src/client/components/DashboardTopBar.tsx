@@ -83,7 +83,6 @@ export function DashboardTopBar({
             aria-label="Statussen vernieuwen"
           >
             <RefreshCw size={19} className={syncing ? "spin" : ""} />
-            <span className="sync-online-dot" />
           </button>
           <button
             className="icon-button"

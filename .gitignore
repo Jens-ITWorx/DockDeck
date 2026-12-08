@@ -6,6 +6,8 @@ test-results/
 data/*.db
 data/*.db-*
 data/wallpaper.*
+data/*.env
+data/*.env.tmp
 .env
 .env.*
 !.env.example

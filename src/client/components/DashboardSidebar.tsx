@@ -157,7 +157,8 @@ export function DashboardSidebar({
                         >
                           <ServiceIcon
                             name={favorite.name}
-                            icon={favoriteIconUrl(favorite)}
+                            icon={favorite.icon}
+                            fallbackIcon={favoriteIconUrl(favorite)}
                             hint={favorite.url}
                             index={folderIndex + favoriteIndex}
                             className="rail-app-icon"

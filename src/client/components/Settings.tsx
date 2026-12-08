@@ -3,6 +3,7 @@ import {
   Boxes,
   DatabaseBackup,
   FolderKanban,
+  Layers3,
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
@@ -27,6 +28,7 @@ import { CategoriesSettings } from "./settings/CategoriesSettings";
 import { FavoritesSettings } from "./settings/FavoritesSettings";
 import { GeneralSettings } from "./settings/GeneralSettings";
 import { IntegrationsSettings } from "./settings/IntegrationsSettings";
+import { ProfilesSettings } from "./settings/ProfilesSettings";
 
 export type SettingsSection =
   | "general"
@@ -35,6 +37,7 @@ export type SettingsSection =
   | "bookmarks"
   | "categories"
   | "appearance"
+  | "profiles"
   | "integrations"
   | "backup";
 
@@ -45,6 +48,7 @@ const sections: { id: SettingsSection; label: string; icon: typeof Boxes }[] = [
   { id: "bookmarks", label: "Bladwijzerimport", icon: BookmarkPlus },
   { id: "categories", label: "Categorieën", icon: FolderKanban },
   { id: "appearance", label: "Weergave", icon: Palette },
+  { id: "profiles", label: "Profielen", icon: Layers3 },
   { id: "integrations", label: "Integraties", icon: ServerCog },
   { id: "backup", label: "Back-up en herstel", icon: DatabaseBackup },
 ];
@@ -59,6 +63,8 @@ const sectionSearchTerms: Record<SettingsSection, string> = {
   categories: "categorieën groepen organiseren icoon volgorde apps favorieten",
   appearance:
     "weergave uiterlijk thema donker licht haven accent dichtheid modus achtergrond beweging verversen interval status",
+  profiles:
+    "profielen dashboard opslaan toepassen wisselen indeling widgets favorieten presentatie",
   integrations:
     "integraties docker unraid nginx proxy manager api credentials inloggegevens extern alleen-lezen",
   backup:
@@ -68,6 +74,7 @@ const sectionSearchTerms: Record<SettingsSection, string> = {
 interface Props {
   data: DashboardPayload;
   initialSection?: SettingsSection;
+  appsFilter?: "all" | "new";
   onBack: () => void;
   syncing: boolean;
   onSync: () => Promise<void>;
@@ -78,6 +85,7 @@ interface Props {
 export function Settings({
   data,
   initialSection = "apps",
+  appsFilter = "all",
   onBack,
   syncing,
   onSync,
@@ -290,7 +298,13 @@ export function Settings({
           {section === "general" && (
             <GeneralSettings data={data} perform={perform} />
           )}
-          {section === "apps" && <AppsSettings data={data} perform={perform} />}
+          {section === "apps" && (
+            <AppsSettings
+              data={data}
+              initialFilter={appsFilter}
+              perform={perform}
+            />
+          )}
           {section === "favorites" && (
             <FavoritesSettings data={data} perform={perform} />
           )}
@@ -306,6 +320,9 @@ export function Settings({
           )}
           {section === "appearance" && (
             <AppearanceSettings data={data} perform={perform} />
+          )}
+          {section === "profiles" && (
+            <ProfilesSettings data={data} perform={perform} />
           )}
           {section === "integrations" && (
             <IntegrationsSettings data={data} perform={perform} />

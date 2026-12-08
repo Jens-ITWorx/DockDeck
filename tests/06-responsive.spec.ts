@@ -218,6 +218,16 @@ test("legt de finale Stitch-compositie op de canonieke viewports vast", async ({
     await page.screenshot({
       path: `${screenshotRoot}/dashboard-dark-mobile-390x844.png`,
     });
+    await request.patch("/api/preferences", { data: { theme: "light" } });
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.getByTestId("favorite-tile").first()).toBeVisible();
+    await page.screenshot({
+      path: `${screenshotRoot}/dashboard-light-mobile-390x844.png`,
+    });
+    await request.patch("/api/preferences", { data: { theme: "dark" } });
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await openSettings(page, testInfo.project.name);
     await page
       .getByRole("button", { name: /Bewerken/ })

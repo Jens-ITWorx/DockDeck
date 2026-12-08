@@ -23,6 +23,36 @@ afterEach(async () => {
 });
 
 describe("DockDeck API", () => {
+  it("rejects a stale batch selection without changing any apps", async () => {
+    const repository = new DockDeckRepository(":memory:");
+    repository.syncDiscovered([
+      {
+        id: "batch-app",
+        technicalName: "batch-app",
+        displayName: "Batch App",
+        image: null,
+        icon: null,
+        status: "online",
+        localUrl: null,
+        externalUrl: null,
+        detectionSource: "test",
+        lastChecked: null,
+      },
+    ]);
+    app = await buildApp({ repository, serveClient: false });
+    const [existing] = repository.getApps();
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/apps/review",
+      payload: { ids: [existing!.id, "missing"], action: { type: "review" } },
+    });
+    expect(response.statusCode).toBe(409);
+    expect(repository.getApps()[0]).toMatchObject({
+      isNew: true,
+      visible: false,
+    });
+  });
+
   it("reports a source-safe build identity from the health endpoint", async () => {
     app = await buildApp({
       repository: new DockDeckRepository(":memory:"),
@@ -831,7 +861,8 @@ describe("DockDeck API", () => {
         await app.inject({
           method: "POST",
           url: "/api/import",
-          payload: backup.json(),
+          headers: { "content-type": "application/json" },
+          payload: backup.body.padEnd(1024 * 1024 + 1),
         })
       ).statusCode,
     ).toBe(200);

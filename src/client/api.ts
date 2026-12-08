@@ -1,9 +1,12 @@
 import type {
   AppPatch,
+  AppReviewInput,
   Category,
   CategoryOrganizationResult,
   CategoryInput,
   DashboardPayload,
+  DashboardProfile,
+  DashboardProfileInput,
   Favorite,
   FavoriteInput,
   LayoutPreset,
@@ -60,6 +63,11 @@ export const api = {
   enableAllWidgets: () =>
     request<{ apps: DashboardPayload["apps"] }>("/api/widgets/enable-all", {
       method: "POST",
+    }),
+  reviewApps: (input: AppReviewInput) =>
+    request<void>("/api/apps/review", {
+      method: "POST",
+      body: JSON.stringify(input),
     }),
   updateApp: (id: string, patch: AppPatch) =>
     request(`/api/apps/${id}`, {
@@ -132,4 +140,23 @@ export const api = {
     ),
   importBackup: (payload: unknown) =>
     request("/api/import", { method: "POST", body: JSON.stringify(payload) }),
+  createDashboardProfile: (input: DashboardProfileInput) =>
+    request<DashboardProfile>("/api/profiles", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  applyDashboardProfile: (id: string) =>
+    request<{ applied: true }>(
+      `/api/profiles/${encodeURIComponent(id)}/apply`,
+      { method: "POST" },
+    ),
+  updateDashboardProfile: (id: string, input: DashboardProfileInput) =>
+    request<DashboardProfile>(`/api/profiles/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+  deleteDashboardProfile: (id: string) =>
+    request<void>(`/api/profiles/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
 };

@@ -7,6 +7,7 @@ import "./styles.css";
 import "./design-tokens.css";
 import "./canon.css";
 import "./stitch-direct.css";
+import "./styles/dashboard-usability.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

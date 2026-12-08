@@ -2,7 +2,9 @@ import {
   Check,
   Grid2X2,
   LayoutDashboard,
+  ListPlus,
   Settings as SettingsIcon,
+  Star,
 } from "lucide-react";
 import {
   useCallback,
@@ -24,6 +26,7 @@ export function App() {
   const [page, setPage] = useState<Page>("dashboard");
   const [settingsSection, setSettingsSection] =
     useState<SettingsSection>("apps");
+  const [appsFilter, setAppsFilter] = useState<"all" | "new">("all");
   const [data, setData] = useState<DashboardPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -166,6 +169,12 @@ export function App() {
     );
   if (!data) return null;
 
+  const collection = data.apps.some((app) => app.visible)
+    ? { id: "category-navigation", label: "Categorieën", icon: Grid2X2 }
+    : data.favorites.length > 0
+      ? { id: "favorites-section", label: "Favorieten", icon: Star }
+      : { id: "dashboard-setup", label: "Aan de slag", icon: ListPlus };
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
@@ -177,7 +186,8 @@ export function App() {
           syncing={syncing}
           onSync={sync}
           onReorder={reorderDashboardItems}
-          onSettings={(section = "apps") => {
+          onSettings={(section = "apps", filter = "all") => {
+            setAppsFilter(filter);
             setSettingsSection(section);
             setPage("settings");
           }}
@@ -186,7 +196,11 @@ export function App() {
         <Settings
           data={data}
           initialSection={settingsSection}
-          onBack={() => setPage("dashboard")}
+          appsFilter={appsFilter}
+          onBack={() => {
+            setAppsFilter("all");
+            setPage("dashboard");
+          }}
           syncing={syncing}
           onSync={sync}
           onChanged={load}
@@ -214,20 +228,25 @@ export function App() {
             setPage("dashboard");
             window.setTimeout(
               () =>
-                document
-                  .getElementById("category-navigation")
-                  ?.scrollIntoView({ behavior: "smooth" }),
+                document.getElementById(collection.id)?.scrollIntoView({
+                  behavior: data.preferences.reducedMotion ? "auto" : "smooth",
+                }),
               0,
             );
           }}
         >
-          <Grid2X2 size={20} />
-          <span>Categorieën</span>
+          <collection.icon size={20} />
+          <span>{collection.label}</span>
         </button>
         <button
           className={page === "settings" ? "active" : ""}
           aria-current={page === "settings" ? "page" : undefined}
-          onClick={() => setPage("settings")}
+          onClick={() => {
+            if (page === "settings") return;
+            setSettingsSection("apps");
+            setAppsFilter("all");
+            setPage("settings");
+          }}
         >
           <SettingsIcon size={20} />
           <span>Instellingen</span>

@@ -1,5 +1,6 @@
 import { ArrowDownToLine, DatabaseBackup, Upload } from "lucide-react";
 import { type DragEvent, useRef, useState } from "react";
+import { maxBackupBytes } from "../../../shared/limits";
 import { api } from "../../api";
 import type { Performer } from "./SettingsShared";
 import { SectionHeader } from "./SettingsShared";
@@ -10,7 +11,7 @@ export function BackupSettings({ perform }: { perform: Performer }) {
   const [lastImportedFile, setLastImportedFile] = useState<string | null>(null);
   const importFile = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > maxBackupBytes) {
       await perform(
         () =>
           Promise.reject(
@@ -52,7 +53,7 @@ export function BackupSettings({ perform }: { perform: Performer }) {
       <SectionHeader
         eyebrow="DRAAGBARE CONFIGURATIE"
         title="Back-up en herstel"
-        copy="Exporteer een versieerbare JSON-back-up van je indeling. Secrets en inloggegevens van integraties worden nooit opgenomen."
+        copy="Exporteer een versieerbare JSON-back-up van je indeling en opgeslagen profielen. Secrets en inloggegevens van integraties worden nooit opgenomen."
       />
       <div className="backup-grid">
         <article>
@@ -61,8 +62,8 @@ export function BackupSettings({ perform }: { perform: Performer }) {
           </span>
           <h3>Configuratie exporteren</h3>
           <p>
-            Download categorieën, aangepaste app-instellingen, favorieten en
-            vormgevingsvoorkeuren.
+            Download categorieën, aangepaste app-instellingen, favorieten,
+            vormgevingsvoorkeuren en opgeslagen profielen.
           </p>
           <a className="secondary-button" href="/api/export" download>
             <ArrowDownToLine size={16} /> Back-up downloaden

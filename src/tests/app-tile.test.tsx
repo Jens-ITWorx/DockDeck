@@ -69,15 +69,11 @@ describe("app status inventory timestamp", () => {
     );
 
     expect(screen.getByText("Online")).toBeInTheDocument();
-    const timestamp = screen.getByText("Status gecontroleerd: 4 u geleden");
-    expect(timestamp.tagName).toBe("TIME");
+    const timestamp = screen.getByText(/Verouderd/);
     expect(timestamp).toHaveAttribute("datetime", "2026-09-23T06:00:00.000Z");
-    expect(timestamp).toHaveAccessibleName(
-      /status uit de inventaris gecontroleerd 4 uur geleden/i,
-    );
-    expect(timestamp).toHaveAttribute(
+    expect(timestamp.parentElement).toHaveAttribute(
       "title",
-      expect.stringContaining("inventaris"),
+      expect.stringContaining("4 uur geleden"),
     );
   });
 
@@ -93,13 +89,11 @@ describe("app status inventory timestamp", () => {
     );
 
     expect(screen.getByText("Offline")).toBeInTheDocument();
-    const timestamp = screen.getByText("Status gecontroleerd: tijd onbekend");
-    expect(timestamp).toHaveAccessibleName(
-      "Tijdstip van de laatste inventarisstatus is onbekend.",
-    );
-    expect(timestamp).toHaveAttribute(
-      "title",
-      "Tijdstip van de laatste inventarisstatus is onbekend.",
-    );
+    expect(screen.getByText(/Tijd onbekend/)).toBeInTheDocument();
+    expect(
+      screen.getByTitle(
+        "Tijdstip van de laatste inventarisstatus is onbekend.",
+      ),
+    ).toBeInTheDocument();
   });
 });

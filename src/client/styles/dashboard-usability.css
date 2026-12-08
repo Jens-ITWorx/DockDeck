@@ -1,0 +1,191 @@
+#category-navigation {
+  scroll-margin-top: 72px;
+}
+
+.category-filter-bar {
+  position: sticky;
+  top: 72px;
+  z-index: 18;
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--stitch-bg) 24%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.category-filter-bar .category-tabs {
+  margin: 0;
+}
+
+.mobile-category-picker {
+  display: none;
+}
+
+.dashboard-shortcuts {
+  margin: 0 0 18px;
+}
+
+.shortcut-heading,
+.shortcut-manager form,
+.shortcut-removals,
+.shortcut-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.shortcut-heading h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.shortcut-manager {
+  min-width: 0;
+  font-size: 13px;
+}
+
+.shortcut-manager[open] {
+  flex: 1 1 100%;
+  border: 1px solid var(--stitch-border-strong);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--stitch-text);
+  background: var(--stitch-surface);
+}
+
+.shortcut-manager summary,
+.shortcut-list a {
+  cursor: pointer;
+}
+
+.shortcut-manager form {
+  align-items: end;
+  margin-block: 10px;
+}
+
+.shortcut-manager label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.shortcut-manager select,
+.mobile-category-picker select,
+.app-batch-tools select {
+  max-width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--stitch-border-strong);
+  border-radius: 9px;
+  padding: 0 10px;
+  color: var(--stitch-text);
+  background: var(--stitch-surface);
+}
+
+.shortcut-list,
+.shortcut-removals {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+
+.shortcut-list li {
+  max-width: 100%;
+}
+
+.shortcut-list a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 5px 10px;
+  border: 1px solid var(--stitch-border-strong);
+  border-radius: 10px;
+  color: var(--stitch-text);
+  background: color-mix(in srgb, var(--stitch-surface) 76%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.shortcut-list :is(.app-icon-image, .app-brand-icon) {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.shortcut-list .app-brand-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.shortcut-list a > span {
+  overflow-wrap: anywhere;
+}
+
+.app-batch-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 12px;
+  margin: 0 0 12px;
+  border: 1px solid var(--stitch-border);
+  border-radius: 12px;
+  background: var(--stitch-surface);
+}
+
+.app-batch-tools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings-page .management-title > input[type="checkbox"],
+.app-batch-tools input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--stitch-primary);
+}
+
+.tile-status-age {
+  font: inherit;
+}
+
+@media (max-width: 720px) {
+  .category-filter-bar {
+    align-items: center;
+  }
+
+  .category-filter-bar .category-tabs {
+    width: auto;
+  }
+
+  .category-filter-bar .category-tabs button:not(:first-child) {
+    display: none;
+  }
+
+  .mobile-category-picker {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mobile-category-picker select {
+    width: 100%;
+    min-height: 44px;
+    color: var(--stitch-on-primary);
+    background: var(--stitch-primary);
+    font-weight: 650;
+  }
+}

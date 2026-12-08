@@ -3,12 +3,24 @@ import { expect, test } from "./e2e-helpers";
 test("dashboard en Quick Launch vormen de primaire startflow", async ({
   page,
   context,
+  request,
 }, testInfo) => {
   test.setTimeout(90_000);
   test.skip(
     testInfo.project.name !== "desktop-chromium",
     "De desktopflow wordt eenmaal uitgevoerd",
   );
+
+  const { apps } = (await (await request.get("/api/dashboard")).json()) as {
+    apps: Array<{ id: string; technicalName: string }>;
+  };
+  const plex = apps.find((app) => /plex/i.test(app.technicalName));
+  expect(plex).toBeDefined();
+  expect(
+    (
+      await request.patch(`/api/apps/${plex!.id}`, { data: { visible: true } })
+    ).ok(),
+  ).toBeTruthy();
 
   await page.goto("/");
   await expect(page.getByRole("main")).toBeVisible();

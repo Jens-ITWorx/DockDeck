@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import {
   appPatchSchema,
+  appReviewInputSchema,
   categoryInputSchema,
   dashboardProfileImportSchema,
   dashboardProfileInputSchema,
@@ -15,6 +16,7 @@ import {
   preferencesPatchSchema,
   widgetLayoutInputSchema,
 } from "../shared/contracts.js";
+import { maxBackupBytes } from "../shared/limits.js";
 import { registerOperatorAuth } from "./auth.js";
 import { buildInfo } from "./build-info.js";
 import {
@@ -236,6 +238,19 @@ export async function buildApp(
 
   app.delete("/api/wallpaper", async (_request, reply) => {
     wallpaperStore.remove();
+    return reply.status(204).send();
+  });
+
+  app.post("/api/apps/review", async (request, reply) => {
+    const input = appReviewInputSchema.parse(request.body);
+    if (!repository.reviewApps(input))
+      return reply
+        .status(409)
+        .send(
+          errorBody(
+            "Een geselecteerde app of categorie is niet meer beschikbaar. Vernieuw de lijst.",
+          ),
+        );
     return reply.status(204).send();
   });
 
@@ -554,7 +569,7 @@ export async function buildApp(
     );
     return repository.export();
   });
-  app.post("/api/import", async (request) => {
+  app.post("/api/import", { bodyLimit: maxBackupBytes }, async (request) => {
     repository.import(importSchema.parse(request.body));
     return { imported: true };
   });

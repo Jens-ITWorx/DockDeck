@@ -2,8 +2,10 @@ import {
   Check,
   ChevronRight,
   Code2,
+  Link,
   Move,
   PanelsTopLeft,
+  Plug,
   Settings2,
   Star,
 } from "lucide-react";
@@ -22,6 +24,7 @@ import {
 } from "../../shared/domain";
 import { AppTile, EmptyIcon, FavoriteTile } from "./AppTile";
 import { CategoryIcon } from "./CategoryIcon";
+import { DashboardShortcuts } from "./DashboardShortcuts";
 import { DashboardHero } from "./DashboardHero";
 import {
   DashboardLaunchHistory,
@@ -41,6 +44,7 @@ import {
   type LaunchKey,
 } from "../launch-history";
 import { useLaunchHistory } from "../useLaunchHistory";
+import "../styles/dashboard-first-use.css";
 
 interface Props {
   data: DashboardPayload;
@@ -50,7 +54,10 @@ interface Props {
     entity: SortableEntity,
     items: readonly { id: string }[],
   ) => Promise<boolean | void>;
-  onSettings: (section?: "general" | "apps" | "favorites") => void;
+  onSettings: (
+    section?: "general" | "apps" | "favorites" | "integrations",
+    appsFilter?: "all" | "new",
+  ) => void;
 }
 
 const featureCategory = (name: string) =>
@@ -78,7 +85,7 @@ export function Dashboard({
   onReorder,
   onSettings,
 }: Props) {
-  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [selectedCategory, setActiveCategory] = useState<string>("all");
   const [editingLayout, setEditingLayout] = useState(false);
   const [leftRailCollapsed, setLeftRailCollapsed] = useStoredBoolean(
     "dockdeck.ui.v1.dashboard.leftRailCollapsed",
@@ -144,6 +151,18 @@ export function Dashboard({
         ]
       : []),
   ];
+  const activeCategory = allGroups.some(
+    ({ category }) => category.id === selectedCategory,
+  )
+    ? selectedCategory
+    : "all";
+  const chooseCategory = (id: string) => {
+    setActiveCategory(id);
+    const start = document.getElementById("category-navigation");
+    if (start && start.getBoundingClientRect().top < 72) {
+      start.scrollIntoView({ block: "start" });
+    }
+  };
   const shownGroups =
     activeCategory === "all"
       ? allGroups
@@ -154,11 +173,13 @@ export function Dashboard({
   const onlineApps = visibleApps.filter(
     (app) => app.status === "online",
   ).length;
-  const newApps = focusedApps.filter((app) => app.isNew).length;
+  const newApps = data.apps.filter((app) => app.isNew).length;
   const personalProjectCount = data.apps.filter(
     (app) => app.visible && app.personalProject,
   ).length;
   const hasVisibleApps = data.apps.some((app) => app.visible);
+  const firstUse = data.apps.length === 0 && data.favorites.length === 0;
+  const emptyProjectFilter = personalProjectsOnly && hasVisibleApps;
   const widgetCount =
     focusedApps.filter((app) => app.widgetEnabled).length +
     Number(data.preferences.showServerWidget);
@@ -292,17 +313,63 @@ export function Dashboard({
           <DashboardHero
             showHero={data.preferences.showHero}
             newApps={newApps}
+            visibleApps={visibleApps.length}
+            favorites={data.favorites.length}
             syncing={syncing}
             onSync={() => void onSync()}
-            onSettings={() => onSettings("apps")}
+            onSettings={() => onSettings("apps", "new")}
           />
-          <DashboardLaunchHistory
-            recent={historyItems.recent}
-            mostUsed={historyItems.mostUsed}
-            hasHistory={launchEntries.length > 0}
-            onLaunch={recordLaunch}
-            onClear={clearLaunchHistory}
-          />
+          {firstUse && (
+            <section
+              className="dashboard-first-use"
+              id="dashboard-setup"
+              aria-labelledby="first-use-heading"
+            >
+              <span className="first-use-icon" aria-hidden="true">
+                <Link size={22} />
+              </span>
+              <div>
+                <h2 id="first-use-heading">Voeg je eerste snelkoppeling toe</h2>
+                <p>
+                  Bewaar een website als favoriet of verbind je server om apps
+                  te ontdekken.
+                </p>
+                <div className="first-use-actions">
+                  <button
+                    className="primary-button"
+                    type="button"
+                    onClick={() => onSettings("favorites")}
+                  >
+                    <Star size={16} /> Favoriet toevoegen
+                  </button>
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    onClick={() => onSettings("integrations")}
+                  >
+                    <Plug size={16} /> Integraties openen
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+          {availableLaunchKeys.size > 0 && (
+            <DashboardShortcuts
+              apps={data.apps}
+              favorites={data.favorites}
+              externalAccess={data.preferences.externalAccess}
+              onLaunch={recordLaunch}
+            />
+          )}
+          {(hasVisibleApps || data.favorites.length > 0) && (
+            <DashboardLaunchHistory
+              recent={historyItems.recent}
+              mostUsed={historyItems.mostUsed}
+              hasHistory={launchEntries.length > 0}
+              onLaunch={recordLaunch}
+              onClear={clearLaunchHistory}
+            />
+          )}
           <div className="mobile-dashboard-search">
             <SearchOverlay
               apps={focusedApps}
@@ -330,44 +397,65 @@ export function Dashboard({
           )}
 
           {hasVisibleApps && (
-            <div
-              className="category-tabs"
-              id="category-navigation"
-              aria-label="Categorieën"
-            >
-              <button
-                className={personalProjectsOnly ? "active" : ""}
-                aria-pressed={personalProjectsOnly}
-                onClick={() => {
-                  setPersonalProjectsOnly(!personalProjectsOnly);
-                  setActiveCategory("all");
-                }}
+            <>
+              <div id="category-navigation" />
+              <div
+                className="category-filter-bar"
+                role="group"
+                aria-label="Categorieën"
               >
-                <Code2 size={14} />
-                Mijn projecten
-                <span>{personalProjectCount}</span>
-              </button>
-              <button
-                className={activeCategory === "all" ? "active" : ""}
-                onClick={() => setActiveCategory("all")}
-              >
-                <CategoryIcon name="Layers3" size={14} />
-                Alles
-              </button>
-              {allGroups.map((group) => (
-                <button
-                  key={group.category.id}
-                  className={
-                    activeCategory === group.category.id ? "active" : ""
-                  }
-                  onClick={() => setActiveCategory(group.category.id)}
-                >
-                  <CategoryIcon name={group.category.icon} size={14} />
-                  {group.category.name}
-                  <span>{group.apps.length}</span>
-                </button>
-              ))}
-            </div>
+                <label className="mobile-category-picker">
+                  <span className="sr-only">Categorie kiezen</span>
+                  <select
+                    value={activeCategory}
+                    onChange={(event) => chooseCategory(event.target.value)}
+                  >
+                    <option value="all">Alle categorieën</option>
+                    {allGroups.map(({ category }) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="category-tabs">
+                  <button
+                    className={personalProjectsOnly ? "active" : ""}
+                    aria-pressed={personalProjectsOnly}
+                    onClick={() => {
+                      setPersonalProjectsOnly(!personalProjectsOnly);
+                      chooseCategory("all");
+                    }}
+                  >
+                    <Code2 size={14} />
+                    Mijn projecten
+                    <span>{personalProjectCount}</span>
+                  </button>
+                  <button
+                    aria-pressed={activeCategory === "all"}
+                    className={activeCategory === "all" ? "active" : ""}
+                    onClick={() => chooseCategory("all")}
+                  >
+                    <CategoryIcon name="Layers3" size={14} />
+                    Alles
+                  </button>
+                  {allGroups.map((group) => (
+                    <button
+                      key={group.category.id}
+                      aria-pressed={activeCategory === group.category.id}
+                      className={
+                        activeCategory === group.category.id ? "active" : ""
+                      }
+                      onClick={() => chooseCategory(group.category.id)}
+                    >
+                      <CategoryIcon name={group.category.icon} size={14} />
+                      {group.category.name}
+                      <span>{group.apps.length}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
 
           {widgetCount > 0 && (
@@ -462,33 +550,32 @@ export function Dashboard({
             </section>
           )}
 
-          {allGroups.length === 0 ? (
-            <section className="empty-state">
+          {data.apps.length > 0 && allGroups.length === 0 && (
+            <section className="empty-state" id="dashboard-setup">
               <EmptyIcon />
               <p className="eyebrow">
-                {personalProjectsOnly ? "FOCUSFILTER ACTIEF" : "EEN FRIS BEGIN"}
+                {emptyProjectFilter ? "FOCUSFILTER ACTIEF" : "ONTDEKTE APPS"}
               </p>
               <h2>
-                {personalProjectsOnly
+                {emptyProjectFilter
                   ? "Nog geen eigen projecten gemarkeerd."
-                  : "Je DockDeck wacht op zijn eerste app."}
+                  : "Kies je zichtbare apps"}
               </h2>
               <p>
-                {personalProjectsOnly
+                {emptyProjectFilter
                   ? "Markeer je zelfgebouwde containers in Instellingen → Apps als eigen project."
-                  : `We vonden ${data.apps.length} apps. Kies welke je op je dashboard wilt zien.`}
+                  : `${data.apps.length === 1 ? "Er is 1 app ontdekt" : `Er zijn ${data.apps.length} apps ontdekt`}. Kies welke je op je dashboard wilt zien.`}
               </p>
               <button
                 className="primary-button"
                 onClick={() => onSettings("apps")}
               >
                 <Settings2 size={17} />
-                {personalProjectsOnly
-                  ? "Eigen projecten kiezen"
-                  : "Apps kiezen"}
+                {emptyProjectFilter ? "Eigen projecten kiezen" : "Apps kiezen"}
               </button>
             </section>
-          ) : (
+          )}
+          {shownGroups.length > 0 && (
             <div className="dashboard-groups">
               {shownGroups.map((group) => (
                 <section className="app-section" key={group.category.id}>
@@ -540,6 +627,7 @@ export function Dashboard({
                           app={app}
                           externalAccess={data.preferences.externalAccess}
                           showStatus={data.preferences.showStatus}
+                          pollingIntervalMs={data.preferences.pollingIntervalMs}
                           index={index}
                           categoryName={group.category.name}
                           onLaunch={recordLaunch}

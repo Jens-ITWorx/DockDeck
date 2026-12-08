@@ -9,9 +9,14 @@ test("achtergrondpresets en een geüploade wallpaper wijzigen de zichtbare canva
     "De visuele achtergrondflow wordt eenmaal uitgevoerd",
   );
 
+  const dashboard = await (await request.get("/api/dashboard")).json();
+  await request.patch(`/api/apps/${dashboard.apps[0].id}`, {
+    data: { visible: true },
+  });
   await request.delete("/api/wallpaper");
   await request.patch("/api/preferences", {
     data: {
+      showStatus: true,
       backgroundStyle: "aurora",
       wallpaperFit: "contain",
       wallpaperPositionX: 50,
@@ -73,6 +78,31 @@ test("achtergrondpresets en een geüploade wallpaper wijzigen de zichtbare canva
     .getByRole("button", { name: "Dashboard" })
     .click();
   await expect(page.locator(".dashboard")).toHaveClass(/has-wallpaper/);
+  const hero = page.locator(".dashboard-hero");
+  await expect(hero).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(hero).toHaveCSS("background-image", "none");
+  expect(
+    await hero.evaluate((el) => getComputedStyle(el, "::before").content),
+  ).toBe("none");
+  const tile = page.locator(".app-tile:is(.standard, .feature)").first();
+  for (const theme of ["light", "dark", "harbor"]) {
+    await request.patch("/api/preferences", { data: { theme } });
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const filters = page.locator(".category-tabs");
+    const all = filters.getByRole("button", { name: "Alles", exact: true });
+    const category = filters.getByRole("button").nth(2);
+    await expect(category).toHaveCSS("background-color", /0\.72\)/);
+    await category.click();
+    await expect(category).toHaveAttribute("aria-pressed", "true");
+    await expect(category).toHaveCSS("box-shadow", /inset/);
+    await expect(all).toHaveAttribute("aria-pressed", "false");
+    await all.click();
+    await expect(tile).toHaveCSS("opacity", "1");
+    await expect(tile).toHaveCSS("background-color", /0\.7\)/);
+    await expect(tile.locator(".tile-copy")).toHaveCSS("opacity", "1");
+    await expect(tile.locator(".tile-status")).toBeVisible();
+  }
   const wallpaperStage = page.locator(".dashboard-wallpaper-stage");
   const wallpaperImage = wallpaperStage.locator(".dashboard-wallpaper-image");
   const wallpaperAmbient = wallpaperStage.locator(

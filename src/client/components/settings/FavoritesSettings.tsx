@@ -5,6 +5,7 @@ import {
   Save,
   Star,
   Trash2,
+  X,
 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import type { DashboardPayload } from "../../../shared/contracts";
@@ -25,7 +26,7 @@ export function FavoritesSettings({
   data: DashboardPayload;
   perform: Performer;
 }) {
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(data.favorites.length === 0);
   const [addingFolder, setAddingFolder] = useState(false);
   const submitFolder = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -76,7 +77,8 @@ export function FavoritesSettings({
           onClick={() => setAdding(!adding)}
           aria-expanded={adding}
         >
-          <Plus size={17} /> Favoriet toevoegen
+          {adding ? <X size={17} /> : <Plus size={17} />}
+          {adding ? "Annuleren" : "Favoriet toevoegen"}
         </button>
         <button
           className="secondary-button add-button"
@@ -144,7 +146,7 @@ export function FavoritesSettings({
           </button>
         </form>
       )}
-      {data.favorites.length === 0 ? (
+      {data.favorites.length === 0 && !adding && (
         <div className="management-list compact-list">
           <div className="soft-empty">
             <Star size={24} />
@@ -154,7 +156,8 @@ export function FavoritesSettings({
             </div>
           </div>
         </div>
-      ) : (
+      )}
+      {data.favorites.length > 0 && (
         <SortableList
           items={sortByPosition(data.favorites)}
           label="Favorietenvolgorde"

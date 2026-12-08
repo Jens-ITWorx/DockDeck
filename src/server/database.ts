@@ -1,10 +1,11 @@
 import Database from "better-sqlite3";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import type {
   AppPatch,
+  AppReviewInput,
   CategoryInput,
   DashboardProfile,
   DashboardProfileConfiguration,
@@ -22,10 +23,10 @@ import type {
   PreferencesPatch,
   WidgetLayoutInput,
 } from "../shared/contracts.js";
+import { dashboardProfileLimit } from "../shared/limits.js";
 import {
   dashboardProfileConfigurationSchema,
   dashboardProfileInputSchema,
-  dashboardProfileLimit,
   dashboardProfileImportSchema,
   importSchema,
   layoutConfigurationSchema,
@@ -527,6 +528,36 @@ export class DockDeckRepository {
       .where(eq(apps.id, id))
       .run();
     return this.getApps().find((app) => app.id === id);
+  }
+
+  reviewApps({ ids, action }: AppReviewInput) {
+    return this.sqlite.transaction(() => {
+      const uniqueIds = [...new Set(ids)];
+      if (action.type === "categorize" && action.categoryId !== null) {
+        const category = this.db
+          .select({ id: categories.id })
+          .from(categories)
+          .where(eq(categories.id, action.categoryId))
+          .get();
+        if (!category) return false;
+      }
+      const matched = this.db
+        .select({ id: apps.id })
+        .from(apps)
+        .where(inArray(apps.id, uniqueIds))
+        .all();
+      if (matched.length !== uniqueIds.length) return false;
+      this.db
+        .update(apps)
+        .set(
+          action.type === "review"
+            ? { isNew: false }
+            : { categoryId: action.categoryId },
+        )
+        .where(inArray(apps.id, uniqueIds))
+        .run();
+      return true;
+    })();
   }
 
   enableAllWidgets() {

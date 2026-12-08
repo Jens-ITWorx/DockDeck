@@ -17,13 +17,16 @@ import type { DashboardPayload, DockApp } from "../../../shared/contracts";
 import { api } from "../../api";
 import type { Performer } from "./SettingsShared";
 import { SectionHeader } from "./SettingsShared";
+import { getInventoryStatusCheck, statusLabel } from "../../inventory-status";
 import { ServiceIcon } from "../ServiceIcon";
 
 export function AppsSettings({
   data,
   perform,
+  initialFilter = "all",
 }: {
   data: DashboardPayload;
+  initialFilter?: "all" | "new";
   perform: Performer;
 }) {
   const [query, setQuery] = useState("");
@@ -32,7 +35,10 @@ export function AppsSettings({
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const [filter, setFilter] = useState<
     "all" | "visible" | "hidden" | "new" | "personal"
-  >("all");
+  >(initialFilter);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [batchCategory, setBatchCategory] = useState("");
+  const [batchSaving, setBatchSaving] = useState(false);
   const filteredApps = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return data.apps.filter((app) => {
@@ -60,6 +66,26 @@ export function AppsSettings({
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
+  const selected = selectedIds.filter((id) =>
+    filteredApps.some((app) => app.id === id),
+  );
+  const pageIds = visibleApps.map((app) => app.id);
+  const pageSelected =
+    pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
+  const runBatch = async (
+    action: Parameters<typeof api.reviewApps>[0]["action"],
+  ) => {
+    setBatchSaving(true);
+    try {
+      const saved = await perform(
+        () => api.reviewApps({ ids: selected, action }),
+        action.type === "review" ? "Apps beoordeeld" : "Categorie bijgewerkt",
+      );
+      if (saved && action.type === "review") setSelectedIds([]);
+    } finally {
+      setBatchSaving(false);
+    }
+  };
   const editingApp = data.apps.find((app) => app.id === editingId) ?? null;
   const closeEditor = useCallback(() => {
     setEditingId(null);
@@ -99,6 +125,7 @@ export function AppsSettings({
             name="appSearch"
             value={query}
             onChange={(event) => {
+              setSelectedIds([]);
               setQuery(event.target.value);
               setPage(1);
             }}
@@ -114,6 +141,7 @@ export function AppsSettings({
                 className={filter === option ? "active" : ""}
                 aria-pressed={filter === option}
                 onClick={() => {
+                  setSelectedIds([]);
                   setFilter(option);
                   setPage(1);
                 }}
@@ -135,6 +163,64 @@ export function AppsSettings({
       <p className="results-note">
         {filteredApps.length} van {data.apps.length} apps
       </p>
+      {filter === "new" && visibleApps.length > 0 && (
+        <fieldset
+          className="app-batch-tools"
+          disabled={batchSaving}
+          aria-label="Acties voor geselecteerde apps"
+        >
+          <label>
+            <input
+              type="checkbox"
+              checked={pageSelected}
+              onChange={() =>
+                setSelectedIds(
+                  pageSelected
+                    ? selected.filter((id) => !pageIds.includes(id))
+                    : [...new Set([...selected, ...pageIds])],
+                )
+              }
+            />
+            Selecteer deze pagina
+          </label>
+          <span role="status">{selected.length} geselecteerd</span>
+          <select
+            aria-label="Categorie voor geselecteerde apps"
+            value={batchCategory}
+            onChange={(event) => setBatchCategory(event.target.value)}
+          >
+            <option value="">Categorie kiezen</option>
+            <option value="uncategorized">Geen categorie</option>
+            {data.categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={!selected.length || !batchCategory}
+            onClick={() =>
+              void runBatch({
+                type: "categorize",
+                categoryId:
+                  batchCategory === "uncategorized" ? null : batchCategory,
+              })
+            }
+          >
+            Categorie toepassen
+          </button>
+          <button
+            type="button"
+            className="primary-button"
+            disabled={!selected.length}
+            onClick={() => void runBatch({ type: "review" })}
+          >
+            Markeer als beoordeeld
+          </button>
+        </fieldset>
+      )}
       <div className="management-table-head" aria-hidden="true">
         <span>App</span>
         <span>Status</span>
@@ -153,6 +239,21 @@ export function AppsSettings({
         {visibleApps.map((app) => (
           <article className="app-management-row" key={app.id}>
             <div className="management-title">
+              {filter === "new" && (
+                <input
+                  type="checkbox"
+                  aria-label={`Selecteer ${app.displayName}`}
+                  disabled={batchSaving}
+                  checked={selected.includes(app.id)}
+                  onChange={(event) =>
+                    setSelectedIds(
+                      event.target.checked
+                        ? [...selected, app.id]
+                        : selected.filter((id) => id !== app.id),
+                    )
+                  }
+                />
+              )}
               <ServiceIcon name={app.displayName} icon={app.icon} index={0} />
               <span>
                 <strong>{app.displayName}</strong>
@@ -167,11 +268,7 @@ export function AppsSettings({
             </div>
             <span className={`inline-status ${app.status}`}>
               <span />
-              {app.status === "online"
-                ? "Online"
-                : app.status === "offline"
-                  ? "Offline"
-                  : "Status onbekend"}
+              {statusLabel(app.status)}
             </span>
             <span className="category-badge">
               {data.categories.find(
@@ -260,6 +357,7 @@ function AppEditorDrawer({
   perform: Performer;
   onClose: () => void;
 }) {
+  const inventoryCheck = getInventoryStatusCheck(app.lastChecked);
   const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -322,6 +420,19 @@ function AppEditorDrawer({
         </header>
 
         <div className="drawer-content">
+          <section className="drawer-section">
+            <h3>Statusdetails</h3>
+            <p>
+              {statusLabel(app.status)} ·{" "}
+              {inventoryCheck ? (
+                <time dateTime={inventoryCheck.dateTime}>
+                  Gecontroleerd op {inventoryCheck.exactTime}
+                </time>
+              ) : (
+                "Tijdstip van de laatste controle onbekend"
+              )}
+            </p>
+          </section>
           <section className="drawer-section">
             <div>
               <h3>Algemene informatie</h3>

@@ -50,6 +50,7 @@ const hues = ["coral", "violet", "cyan", "lime", "amber"] as const;
 interface ServiceIconProps {
   name: string;
   icon: string | null;
+  fallbackIcon?: string | null;
   hint?: string | null;
   index?: number;
   className?: string;
@@ -146,11 +147,14 @@ export function ServiceIcon({
   name,
   icon,
   hint,
+  fallbackIcon,
   index = 0,
   className = "",
 }: ServiceIconProps) {
   const [failedIcon, setFailedIcon] = useState<string | null>(null);
-  const resolvedIcon = icon ? resolveIconUrl(icon) : null;
+  const { Icon, brand } = inferredIcon(name, hint);
+  const image = icon || (brand ? null : fallbackIcon);
+  const resolvedIcon = image ? resolveIconUrl(image) : null;
   if (resolvedIcon && failedIcon !== resolvedIcon)
     return (
       <img
@@ -161,7 +165,6 @@ export function ServiceIcon({
         onError={() => setFailedIcon(resolvedIcon)}
       />
     );
-  const { Icon, brand } = inferredIcon(name, hint);
   if (Icon === Box)
     return (
       <span

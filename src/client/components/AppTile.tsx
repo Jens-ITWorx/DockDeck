@@ -6,6 +6,7 @@ import {
   friendlyAppName,
 } from "../../shared/domain";
 import { makeLaunchKey, type LaunchKey } from "../launch-history";
+import { getInventoryStatusCheck, statusLabel } from "../inventory-status";
 import { ServiceIcon } from "./ServiceIcon";
 
 const serviceDescriptions: Array<[RegExp, string]> = [
@@ -29,103 +30,11 @@ function describeService(app: DockApp, categoryName: string) {
   );
 }
 
-function statusLabel(status: DockApp["status"]) {
-  return status === "online"
-    ? "Online"
-    : status === "offline"
-      ? "Offline"
-      : "Status onbekend";
-}
-
-function getInventoryStatusCheck(lastChecked: string | null) {
-  if (!lastChecked) return null;
-
-  const checkedAt = new Date(lastChecked);
-  const checkedAtMs = checkedAt.getTime();
-  const now = Date.now();
-  if (!Number.isFinite(checkedAtMs) || checkedAtMs > now) {
-    return null;
-  }
-
-  const ageMinutes = Math.floor(Math.max(0, now - checkedAtMs) / 60_000);
-  let shortAge: string;
-  let spokenAge: string;
-
-  if (ageMinutes < 1) {
-    shortAge = "< 1 min geleden";
-    spokenAge = "minder dan een minuut geleden";
-  } else if (ageMinutes < 60) {
-    shortAge = ageMinutes + " min geleden";
-    spokenAge =
-      ageMinutes + (ageMinutes === 1 ? " minuut" : " minuten") + " geleden";
-  } else if (ageMinutes < 1_440) {
-    const hours = Math.floor(ageMinutes / 60);
-    shortAge = hours + " u geleden";
-    spokenAge = hours + " uur geleden";
-  } else {
-    const days = Math.floor(ageMinutes / 1_440);
-    shortAge = days + " d geleden";
-    spokenAge = days + (days === 1 ? " dag" : " dagen") + " geleden";
-  }
-
-  const exactTime = new Intl.DateTimeFormat("nl-BE", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(checkedAt);
-
-  return {
-    dateTime: checkedAt.toISOString(),
-    shortAge,
-    spokenAge,
-    exactTime,
-  };
-}
-
-function InventoryStatusTimestamp({
-  lastChecked,
-}: {
-  lastChecked: string | null;
-}) {
-  const check = getInventoryStatusCheck(lastChecked);
-
-  if (!check) {
-    const unavailableLabel =
-      "Tijdstip van de laatste inventarisstatus is onbekend.";
-    return (
-      <span
-        className="tile-status-checked-at unavailable"
-        aria-label={unavailableLabel}
-        title={unavailableLabel}
-      >
-        Status gecontroleerd: tijd onbekend
-      </span>
-    );
-  }
-
-  const title =
-    "Status uit de inventaris gecontroleerd op " + check.exactTime + ".";
-  return (
-    <time
-      className="tile-status-checked-at"
-      dateTime={check.dateTime}
-      aria-label={
-        "Status uit de inventaris gecontroleerd " +
-        check.spokenAge +
-        ". Exact tijdstip: " +
-        check.exactTime +
-        "."
-      }
-      title={title}
-    >
-      Status gecontroleerd: {check.shortAge}
-    </time>
-  );
-}
-
 export function AppTile({
   app,
   externalAccess,
   showStatus,
+  pollingIntervalMs = 30_000,
   index,
   categoryName,
   variant = "standard",
@@ -134,6 +43,7 @@ export function AppTile({
   app: DockApp;
   externalAccess: boolean;
   showStatus: boolean;
+  pollingIntervalMs?: number;
   index: number;
   categoryName: string;
   variant?: "standard" | "feature";
@@ -141,6 +51,11 @@ export function AppTile({
 }) {
   const url = effectiveAppUrl(app, externalAccess);
   const name = friendlyAppName(app.displayName, app.technicalName);
+  const check = showStatus ? getInventoryStatusCheck(app.lastChecked) : null;
+  const stale = check && check.ageMs >= 2 * pollingIntervalMs;
+  const statusDetails = check
+    ? `Inventarisstatus gecontroleerd ${check.spokenAge} (${check.exactTime}).`
+    : "Tijdstip van de laatste inventarisstatus is onbekend.";
   const content = (
     <>
       <ServiceIcon
@@ -152,16 +67,22 @@ export function AppTile({
       <span className="tile-copy">
         <strong title={name}>{name}</strong>
         <small>{describeService(app, categoryName)}</small>
-        {showStatus && (
-          <InventoryStatusTimestamp lastChecked={app.lastChecked} />
-        )}
       </span>
       {showStatus && (
-        <span className={`tile-status ${app.status}`}>
-          <span /> {statusLabel(app.status)}
+        <span className={`tile-status ${app.status}`} title={statusDetails}>
+          <span aria-hidden="true" /> <b>{statusLabel(app.status)}</b>
+          {stale && (
+            <time dateTime={check.dateTime} className="tile-status-age">
+              {" "}
+              · Verouderd
+            </time>
+          )}
+          {!check && app.status !== "unknown" && " · Tijd onbekend"}
         </span>
       )}
-      <ArrowUpRight className="tile-arrow" size={17} aria-hidden="true" />
+      {url && (
+        <ArrowUpRight className="tile-arrow" size={17} aria-hidden="true" />
+      )}
     </>
   );
   return url ? (
@@ -205,7 +126,9 @@ export function FavoriteTile({
     >
       <ServiceIcon
         name={favorite.name}
-        icon={favoriteIconUrl(favorite)}
+        icon={favorite.icon}
+        fallbackIcon={favoriteIconUrl(favorite)}
+        hint={favorite.url}
         index={index + 2}
       />
       <span className="tile-copy">

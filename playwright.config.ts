@@ -21,7 +21,9 @@ export default defineConfig({
     env: {
       MOCK_DISCOVERY: "true",
       MOCK_WEATHER: "true",
-      DATABASE_PATH: "./data/e2e-canon-v1.db",
+      DATABASE_PATH: ":memory:",
+      INTEGRATION_ENV_PATH: "./test-results/runtime/integrations.env",
+      WALLPAPER_DIRECTORY: "./test-results/runtime",
       HOST: "127.0.0.1",
       PORT: port,
     },

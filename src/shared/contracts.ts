@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dashboardProfileLimit } from "./limits.js";
 
 export const themeSchema = z.enum(["light", "dark", "harbor"]);
 export const viewModeSchema = z.enum(["overview", "categories"]);
@@ -77,6 +78,23 @@ export const appPatchSchema = z
     externalUrlOverride: webUrlSchema.nullable().optional(),
   })
   .strict();
+
+export const appReviewInputSchema = z
+  .object({
+    ids: z.array(z.string().min(1).max(255)).min(1).max(500),
+    action: z.discriminatedUnion("type", [
+      z.object({ type: z.literal("review") }).strict(),
+      z
+        .object({
+          type: z.literal("categorize"),
+          categoryId: z.string().min(1).max(255).nullable(),
+        })
+        .strict(),
+    ]),
+  })
+  .strict();
+
+export type AppReviewInput = z.infer<typeof appReviewInputSchema>;
 
 export const categoryInputSchema = z
   .object({
@@ -223,7 +241,6 @@ export const layoutConfigurationSchema = z.object({
   }),
 });
 
-export const dashboardProfileLimit = 20;
 export const dashboardProfileItemLimit = 500;
 const dashboardProfileIdSchema = z.string().trim().min(1).max(255);
 const dashboardProfileNameSchema = z.string().trim().min(1).max(48);
