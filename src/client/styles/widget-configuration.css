@@ -1,0 +1,301 @@
+.widget-shell {
+  position: relative;
+  min-width: 0;
+  display: flex;
+}
+.widget-shell.widget-size-wide {
+  grid-column: span 2;
+}
+.widget-shell > .service-widget {
+  width: 100%;
+  height: 100%;
+}
+.widget-shell > .service-widget.widget-size-wide {
+  grid-column: auto;
+}
+.widgets-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.widgets-edit {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 9px;
+  color: var(--text-soft);
+  background: var(--surface);
+  font-size: 9px;
+  cursor: pointer;
+}
+.widgets-edit.active {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.widgets-grid.editing .widget-shell {
+  padding-top: 36px;
+}
+.widgets-grid.editing .service-widget {
+  pointer-events: none;
+}
+.widget-edit-error {
+  margin: -4px 0 9px;
+  color: var(--red);
+  font-size: 9px;
+}
+.widget-edit-toolbar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.widget-edit-toolbar button {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 8px;
+  color: var(--text-soft);
+  background: var(--surface-raised);
+  font-size: 8px;
+  cursor: pointer;
+}
+.widget-edit-toolbar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.widget-freshness {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 6px;
+  color: var(--text-faint);
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.widget-freshness.fresh {
+  border-color: color-mix(in srgb, var(--green) 35%, var(--border));
+  color: var(--green);
+}
+.widget-freshness.stale,
+.widget-warning {
+  border-color: color-mix(in srgb, var(--amber) 55%, var(--border));
+}
+.widget-freshness.stale {
+  color: var(--amber);
+}
+.widget-sparkline {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+}
+.widget-sparkline svg {
+  width: 100%;
+  height: 30px;
+  overflow: visible;
+}
+.widget-sparkline polyline {
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(
+    0 3px 5px color-mix(in srgb, var(--accent) 25%, transparent)
+  );
+}
+.widget-sparkline polygon {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.widget-sparkline rect {
+  fill: color-mix(in srgb, var(--accent) 72%, transparent);
+}
+.widget-sparkline figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text-faint);
+  font-size: 7px;
+  white-space: nowrap;
+}
+.unraid-native-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.unraid-native-grid > span {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+}
+.unraid-native-grid svg {
+  grid-row: 1 / 3;
+  color: var(--green);
+}
+.unraid-native-grid small,
+.unraid-native-grid em {
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 7px;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unraid-native-grid strong {
+  font-size: 10px;
+}
+.unraid-native-grid em {
+  grid-column: 2;
+  margin-top: 2px;
+}
+.server-widget-order {
+  width: 150px;
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  color: var(--text-soft);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.server-identity-fields {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.7fr) minmax(260px, 1.3fr);
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+.server-identity-fields label,
+.metric-visibility-list {
+  display: grid;
+  gap: 7px;
+}
+
+.server-identity-fields label > span,
+.metric-visibility-list > strong {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.server-identity-fields small,
+.metric-visibility-list > small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.metric-visibility-list {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.metric-visibility-list > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.metric-config-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.metric-config-row > label {
+  display: flex;
+  align-items: stretch;
+}
+
+.metric-config-row select {
+  width: 100%;
+  min-height: 100%;
+  padding-inline: 8px;
+}
+
+.metric-visibility-list button {
+  display: grid;
+  gap: 3px;
+  min-height: 62px;
+  padding: 10px 12px;
+  color: var(--muted);
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+}
+
+.metric-visibility-list button.active {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.metric-visibility-list button span {
+  font-weight: 700;
+}
+
+.metric-visibility-list button small {
+  color: inherit;
+  opacity: 0.72;
+}
+
+.widget-inline-connection {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: 14px;
+}
+
+.widget-inline-connection > small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.widget-data-contract {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.widget-data-contract strong {
+  flex: 0 0 auto;
+  color: var(--text);
+}
+
+.widget-data-contract code {
+  display: block;
+  margin-top: 5px;
+  color: var(--text);
+  white-space: normal;
+}

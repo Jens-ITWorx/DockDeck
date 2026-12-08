@@ -1,0 +1,16 @@
+@import "./styles/themes.css";
+@import "./styles/foundation.css";
+@import "./styles/navigation-sidebar.css";
+@import "./styles/dashboard-shell.css";
+@import "./styles/widgets-overview.css";
+@import "./styles/dashboard-apps.css";
+@import "./styles/settings-core.css";
+@import "./styles/settings-appearance.css";
+@import "./styles/settings-widgets.css";
+@import "./styles/feedback-loading.css";
+@import "./styles/widget-configuration.css";
+@import "./styles/responsive-widget-details.css";
+@import "./styles/widget-advanced-configuration.css";
+@import "./styles/settings-operations.css";
+@import "./styles/responsive.css";
+@import "./styles/settings-bookmark-import.css";

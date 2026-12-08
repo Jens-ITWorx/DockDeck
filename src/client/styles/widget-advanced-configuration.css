@@ -1,0 +1,214 @@
+.server-widget-order input {
+  width: 100%;
+}
+.widget-advanced-config {
+  grid-column: 1 / -1;
+  margin-top: 9px;
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+}
+.widget-advanced-config summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.widget-advanced-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.widget-config-section {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.widget-config-section > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--text-soft);
+}
+.widget-config-section > header > span {
+  display: grid;
+  gap: 2px;
+}
+.widget-config-section > header strong {
+  font-size: 9px;
+}
+.widget-config-section > header small {
+  color: var(--text-faint);
+  font-size: 7px;
+}
+.widget-advanced-grid label {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.widget-advanced-grid label > span,
+.threshold-input > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-faint);
+  font-size: 7px;
+  font-weight: 700;
+}
+.threshold-input {
+  position: relative;
+}
+.threshold-input input {
+  width: 100%;
+  padding-right: 24px;
+}
+.threshold-input > span {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+}
+.sparkline-toggle {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  color: var(--text-soft);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+.sparkline-toggle.active {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.sparkline-toggle > span {
+  min-width: 0;
+  display: grid;
+}
+.sparkline-toggle strong {
+  font-size: 8px;
+}
+.sparkline-toggle small {
+  margin-top: 2px;
+  color: var(--text-faint);
+  font-size: 6px;
+}
+.metric-order-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+.metric-order-list > span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 5px 4px 8px;
+  background: var(--surface);
+}
+.metric-order-list strong {
+  margin-right: 3px;
+  font-size: 7px;
+}
+.metric-order-list button {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  color: var(--text-soft);
+  background: var(--surface-muted);
+  cursor: pointer;
+}
+.metric-order-list button:disabled {
+  opacity: 0.35;
+}
+.widget-presets {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 16px;
+  background: var(--surface-raised);
+}
+.widget-presets > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.widget-presets > header > span:last-child {
+  display: grid;
+}
+.widget-presets > header strong {
+  font-size: 12px;
+}
+.widget-presets > header small {
+  margin-top: 2px;
+  color: var(--text-faint);
+  font-size: 8px;
+}
+.preset-create-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) auto auto;
+  gap: 7px;
+  margin-top: 12px;
+}
+.preset-create-row button {
+  min-height: 38px;
+}
+.preset-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.preset-list > p {
+  color: var(--text-faint);
+  font-size: 9px;
+}
+.preset-list article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.preset-list article > span {
+  min-width: 0;
+  display: grid;
+}
+.preset-list article strong {
+  font-size: 10px;
+}
+.preset-list article small {
+  color: var(--text-faint);
+  font-size: 7px;
+}
+.preset-list button,
+.preset-list a,
+.preset-create-row > button:not(.primary-button) {
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 8px;
+  color: var(--text-soft);
+  background: var(--surface);
+  font-size: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}

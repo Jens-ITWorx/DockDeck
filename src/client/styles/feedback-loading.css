@@ -1,0 +1,113 @@
+.toast {
+  position: fixed;
+  z-index: 100;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 14px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: 10px;
+  font-weight: 700;
+  animation: toast-in 0.2s ease both;
+}
+.toast svg {
+  color: var(--green);
+}
+.fatal-state {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+  text-align: center;
+}
+.fatal-state .logo-mark {
+  margin-bottom: 35px;
+}
+.fatal-state h1 {
+  margin: 0 0 10px;
+  font-size: 34px;
+  letter-spacing: -0.05em;
+}
+.fatal-state > p:not(.eyebrow) {
+  max-width: 430px;
+  margin: 0 0 23px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+.loading-screen {
+  max-width: none;
+}
+.skeleton {
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-muted) 25%,
+    var(--surface-raised) 50%,
+    var(--surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+.skeleton.small {
+  width: 130px;
+  height: 9px;
+}
+.skeleton.title {
+  width: min(510px, 80%);
+  height: 104px;
+  margin: 17px 0 37px;
+}
+.skeleton.search {
+  max-width: var(--content-max);
+  height: 61px;
+  margin: 0 auto 45px;
+}
+.skeleton.section {
+  width: 150px;
+  height: 24px;
+  margin-bottom: 15px;
+}
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--tile-min)), 1fr)
+  );
+  gap: 11px;
+}
+.skeleton.card {
+  height: 91px;
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

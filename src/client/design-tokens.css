@@ -1,0 +1,138 @@
+:root {
+  color-scheme: light;
+  font-family: "Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif;
+  --color-background: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f0f2fa;
+  --color-surface-muted: #e9ebf4;
+  --color-border: #dfe2ee;
+  --color-border-strong: #cbd0df;
+  --color-text: #171a2b;
+  --color-text-muted: #626a80;
+  --color-text-faint: #8a92a8;
+  --color-primary: #5e63df;
+  --color-primary-strong: #4b50c7;
+  --color-primary-soft: #e8e9ff;
+  --color-focus: #6366f1;
+  --color-success: #0d9f72;
+  --color-success-soft: #e2f7ef;
+  --color-warning: #b7791f;
+  --color-warning-soft: #fff2d7;
+  --color-error: #d74747;
+  --color-error-soft: #fde8e8;
+  --color-unknown: #7c879e;
+  --color-hover: #f2f3fa;
+  --color-active: #e8e9ff;
+  --color-disabled: #a8aec0;
+  --shadow-overlay: 0 28px 80px rgb(13 20 43 / 0.18);
+  --shadow-interactive: 0 12px 32px rgb(79 70 229 / 0.08);
+  --radius-control: 8px;
+  --radius-surface: 12px;
+  --radius-panel: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --content-canon: 1280px;
+
+  /* Compatibiliteitsaliases voor bestaande componenten. */
+  --bg: var(--color-background);
+  --surface: var(--color-surface);
+  --surface-raised: var(--color-surface);
+  --surface-muted: var(--color-surface-muted);
+  --text: var(--color-text);
+  --text-soft: var(--color-text-muted);
+  --text-faint: var(--color-text-faint);
+  --border: var(--color-border);
+  --border-strong: var(--color-border-strong);
+  --accent: var(--color-primary);
+  --accent-soft: var(--color-primary-soft);
+  --green: var(--color-success);
+  --amber: var(--color-warning);
+  --shadow: var(--shadow-overlay);
+  --shadow-soft: var(--shadow-interactive);
+  --radius-sm: var(--radius-control);
+  --radius: var(--radius-surface);
+  --radius-lg: var(--radius-panel);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-background: #0b1326;
+  --color-surface: #111a30;
+  --color-surface-elevated: #17213a;
+  --color-surface-muted: #202a42;
+  --color-border: #25314b;
+  --color-border-strong: #34415e;
+  --color-text: #eef0ff;
+  --color-text-muted: #a9b1c9;
+  --color-text-faint: #78849f;
+  --color-primary: #818cf8;
+  --color-primary-strong: #9aa2ff;
+  --color-primary-soft: #232c58;
+  --color-focus: #aeb4ff;
+  --color-success: #10b981;
+  --color-success-soft: #0c3b34;
+  --color-warning: #f0b35a;
+  --color-warning-soft: #3c3025;
+  --color-error: #f26b6b;
+  --color-error-soft: #3d232c;
+  --color-unknown: #94a3b8;
+  --color-hover: #17223b;
+  --color-active: #252f5d;
+  --color-disabled: #59647c;
+  --shadow-overlay: 0 32px 90px rgb(1 5 16 / 0.56);
+  --shadow-interactive: 0 12px 36px rgb(99 102 241 / 0.1);
+}
+
+:root[data-theme="harbor"] {
+  color-scheme: dark;
+  --color-background: #081923;
+  --color-surface: #0e2430;
+  --color-surface-elevated: #14303e;
+  --color-surface-muted: #1b3b48;
+  --color-border: #28505e;
+  --color-border-strong: #376879;
+  --color-text: #edf8fa;
+  --color-text-muted: #a9c4ca;
+  --color-text-faint: #71939b;
+  --color-primary: #8c96ff;
+  --color-primary-strong: #a8afff;
+  --color-primary-soft: #263156;
+  --color-focus: #aeb4ff;
+  --color-success: #38c997;
+  --color-success-soft: #123e36;
+  --color-warning: #e7b45f;
+  --color-warning-soft: #3b3326;
+  --color-error: #f47b76;
+  --color-error-soft: #44272b;
+  --color-unknown: #8ca2ad;
+  --color-hover: #14303e;
+  --color-active: #28345e;
+  --color-disabled: #5d7580;
+}
+
+:root[data-accent="coral"] {
+  --color-primary: #776fe8;
+  --color-primary-soft: color-mix(in srgb, #776fe8 16%, var(--color-surface));
+}
+
+:root[data-accent="ocean"] {
+  --color-primary: #4f83df;
+  --color-primary-soft: color-mix(in srgb, #4f83df 16%, var(--color-surface));
+}
+
+:root[data-accent="violet"] {
+  --color-primary: #818cf8;
+  --color-primary-soft: color-mix(in srgb, #818cf8 16%, var(--color-surface));
+}
+
+:root[data-accent="lime"] {
+  --color-primary: #6f9f78;
+  --color-primary-soft: color-mix(in srgb, #6f9f78 16%, var(--color-surface));
+}

@@ -1,0 +1,81 @@
+.operations-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.operations-overview article {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 13px;
+  background: var(--surface-raised);
+}
+.operations-overview article > span {
+  display: grid;
+}
+.operations-overview strong {
+  font-size: 18px;
+}
+.operations-overview small {
+  color: var(--text-faint);
+  font-size: 8px;
+}
+.diagnostics-run {
+  margin-top: 12px;
+}
+.diagnostics-error {
+  margin-top: 9px;
+  color: var(--red);
+  font-size: 9px;
+}
+.diagnostics-result {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 15px;
+  background: var(--surface-raised);
+}
+.diagnostics-result.healthy {
+  border-color: color-mix(in srgb, var(--green) 34%, var(--border));
+}
+.diagnostics-result > header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.diagnostics-result > header > span {
+  display: grid;
+}
+.diagnostics-result > header strong {
+  text-transform: capitalize;
+}
+.diagnostics-result > header small {
+  color: var(--text-faint);
+  font-size: 8px;
+}
+.diagnostics-result dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 12px 0 0;
+}
+.diagnostics-result dl > div {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px;
+}
+.diagnostics-result dt {
+  color: var(--text-faint);
+  font-size: 7px;
+}
+.diagnostics-result dd {
+  margin: 4px 0 0;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.operations-security {
+  margin-top: 12px;
+}

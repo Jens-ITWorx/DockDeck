@@ -1,0 +1,21 @@
+@media (max-width: 680px) {
+  .server-identity-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .metric-visibility-list > div {
+    grid-template-columns: 1fr;
+  }
+
+  .widget-data-contract {
+    flex-direction: column;
+  }
+
+  .widget-data-contract > span {
+    min-width: 0;
+  }
+
+  .widget-data-contract code {
+    overflow-wrap: anywhere;
+  }
+}

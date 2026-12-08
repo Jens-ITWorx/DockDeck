@@ -1,0 +1,17 @@
+{
+  "name": "ITWorx DockDeck",
+  "short_name": "ITWorx",
+  "description": "ITWorx.tech startpunt voor apps en favorieten.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1326",
+  "theme_color": "#818cf8",
+  "icons": [
+    {
+      "src": "/dockdeck-mark-v2.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
