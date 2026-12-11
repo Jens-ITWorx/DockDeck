@@ -29,16 +29,16 @@ Browser → Fastify API → domain rules → Drizzle → SQLite
 - `src/server/database.ts`: persistence, migration, import/export and user preference invariants.
 - Widget layout is stored as validated size/content, metric order/visibility/style, statistic limit, warning and chart fields on app and preference records. Legacy rows receive safe standard/all-content defaults; version 1 backups remain compatible because added backup fields are optional on import.
 - `src/server/integrations`: read-only external adapters, provider capability metadata and deterministic mocks. Provider URLs default to an already discovered local app origin; explicit environment overrides remain available. Provider recognition is token-based and excludes known support-container roles.
-- `src/server/integrations/unraid-status.ts`: parseert een minimale read-only view van Unraid runtime- en hwmondata naar array-, parity-, opslag-, temperatuur- en optionele UPS-metrics.
-- Provideradapters bewaren alleen de laatst succesvolle gereduceerde metricresponse en een korte tijdreeks in procesgeheugen; geen van beide overleeft een procesrestart.
+- `src/server/integrations/unraid-status.ts`: parses a minimal read-only view of Unraid runtime and hwmon data into array, parity, storage, temperature and optional UPS metrics.
+- Provider adapters keep only the last successful reduced metric response and a short time series in process memory; neither survives a process restart.
 - `src/server/app.ts`: narrow REST surface; no Docker control routes.
 - `src/client`: accessible responsive UI and design tokens.
 
 ## Layout and offline model
 
-Widgetvolgorde staat los van apptegelvolgorde. App- en hostrecords bewaren hun eigen volgorde; layoutpresets bevatten alleen presentatievelden, inclusief metricselectie, value/gauge/progress, waarschuwing en lijn-/vlak-/staafgrafiek. Provider- en hosthistoriek bevat maximaal zestig punten per numerieke reeks en blijft uitsluitend in procesgeheugen. Het toepassen van een preset kan geen appzichtbaarheid, navigatie-URL, credential of Dockerstaat wijzigen.
+Widget order is independent of app tile order. App and host records keep their own order; layout presets contain presentation fields only, including metric selection, value/gauge/progress style, warnings and line/area/bar charts. Provider and host history holds at most sixty points per numeric series and lives only in process memory. Applying a preset cannot change app visibility, navigation URLs, credentials or Docker state.
 
-De serviceworker cachet alleen statische applicatieshellassets. Requests onder `/api/` worden volledig overgeslagen, zodat offline content nooit als actuele runtime- of providerdata wordt gepresenteerd.
+The service worker caches static application shell assets only. Requests under `/api/` are bypassed entirely, so offline content is never presented as current runtime or provider data.
 
 ## Failure behavior
 

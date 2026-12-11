@@ -22,6 +22,7 @@ import { AppearanceSettings } from "./AppearanceSettings";
 import { BookmarkImport } from "./BookmarkImport";
 import { Brand } from "./Brand";
 import { WeatherBadge } from "./WeatherBadge";
+import { RefreshFailure } from "./RefreshFailure";
 import { AppsSettings } from "./settings/AppsSettings";
 import { BackupSettings } from "./settings/BackupSettings";
 import { CategoriesSettings } from "./settings/CategoriesSettings";
@@ -77,6 +78,7 @@ interface Props {
   appsFilter?: "all" | "new";
   onBack: () => void;
   syncing: boolean;
+  refreshError?: string | null;
   onSync: () => Promise<void>;
   onChanged: () => Promise<void>;
   notify: (message: string) => void;
@@ -88,6 +90,7 @@ export function Settings({
   appsFilter = "all",
   onBack,
   syncing,
+  refreshError,
   onSync,
   onChanged,
   notify,
@@ -295,6 +298,13 @@ export function Settings({
           </p>
         </aside>
         <section className="settings-content">
+          {refreshError && (
+            <RefreshFailure
+              message={refreshError}
+              syncing={syncing}
+              onSync={onSync}
+            />
+          )}
           {section === "general" && (
             <GeneralSettings data={data} perform={perform} />
           )}

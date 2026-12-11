@@ -24,6 +24,7 @@ import {
 } from "../../shared/domain";
 import { AppTile, EmptyIcon, FavoriteTile } from "./AppTile";
 import { CategoryIcon } from "./CategoryIcon";
+import { RefreshFailure } from "./RefreshFailure";
 import { DashboardShortcuts } from "./DashboardShortcuts";
 import { DashboardHero } from "./DashboardHero";
 import {
@@ -49,6 +50,7 @@ import "../styles/dashboard-first-use.css";
 interface Props {
   data: DashboardPayload;
   syncing: boolean;
+  refreshError?: string | null;
   onSync: () => Promise<void>;
   onReorder: (
     entity: SortableEntity,
@@ -81,6 +83,7 @@ const featureGroup = (
 export function Dashboard({
   data,
   syncing,
+  refreshError,
   onSync,
   onReorder,
   onSettings,
@@ -384,7 +387,14 @@ export function Dashboard({
             />
           </div>
 
-          {degraded.length > 0 && (
+          {refreshError && (
+            <RefreshFailure
+              message={refreshError}
+              syncing={syncing}
+              onSync={onSync}
+            />
+          )}
+          {!refreshError && degraded.length > 0 && (
             <div className="degraded-banner" role="status">
               <span className="status-pulse" />
               <span>
@@ -392,7 +402,13 @@ export function Dashboard({
                 {degraded.map((item) => item.label).join(", ")} is niet
                 bereikbaar; je opgeslagen apps blijven bruikbaar.
               </span>
-              <button onClick={() => void onSync()}>Opnieuw proberen</button>
+              <button
+                type="button"
+                disabled={syncing}
+                onClick={() => void onSync()}
+              >
+                Opnieuw proberen
+              </button>
             </div>
           )}
 

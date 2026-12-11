@@ -1,6 +1,7 @@
 {
   "name": "dockdeck",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,8 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npm run build && playwright test",
-    "test:security": "vitest run src/tests/security.test.ts",
-    "gitea:init": "node scripts/init-gitea.mjs"
+    "test:security": "vitest run src/tests/security.test.ts"
   },
   "overrides": {
     "brace-expansion": "1.1.21",

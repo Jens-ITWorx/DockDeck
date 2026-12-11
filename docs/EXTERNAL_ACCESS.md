@@ -1,14 +1,13 @@
-# External access
+# Local access
 
-DockDeck defaults to loopback publication. Keep that default unless network access is intentional.
+DockDeck is intended for loopback or a trusted private LAN. Login is disabled by default. Anyone who can reach the dashboard has operator access.
 
-For a trusted LAN:
+For private LAN use:
 
-1. Generate an operator password hash with `node scripts/hash-operator-password.mjs`.
-2. Set both `DOCKDECK_OPERATOR_USER` and `DOCKDECK_OPERATOR_PASSWORD_HASH`.
-3. Set `DOCKDECK_BIND_ADDRESS` to the intended host interface.
-4. Restrict access with host or network firewall rules.
+1. Set `DOCKDECK_BIND_ADDRESS` to the intended private host interface.
+2. Keep `DOCKDECK_OPERATOR_USER` and `DOCKDECK_OPERATOR_PASSWORD_HASH` empty.
+3. Restrict the port to trusted devices through the host or network firewall. Keep guest networks and internet traffic outside that boundary.
 
-For access beyond the trusted LAN, place DockDeck behind an authenticated HTTPS reverse proxy. Do not expose the optional Docker socket proxy, AppOps, or provider APIs through that proxy. HTTP Basic credentials must not be sent over plaintext internet connections.
+Installations that need a separate login can set both operator variables. Generate the hash with `node scripts/hash-operator-password.mjs` and serve authenticated traffic over HTTPS. Keep the optional Docker socket proxy, AppOps and provider APIs on their existing private networks.
 
-JSON configuration exports exclude credentials but can identify services and URLs. Treat them as sensitive operational data.
+Configuration exports can identify services and URLs. Store them with your private backups.

@@ -111,3 +111,7 @@
     transform: rotate(360deg);
   }
 }
+
+.settings-content .refresh-failure {
+  margin: 0 0 16px;
+}

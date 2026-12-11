@@ -15,3 +15,12 @@ data/*.env.tmp
 *.tsbuildinfo
 .DS_Store
 .codex-input/
+
+# Local-only assistant and planning notes; never published
+.local-notes/
+.claude/
+.codex/
+.codex-*
+AGENTS.md
+CLAUDE.md
+data/claude-*.db*

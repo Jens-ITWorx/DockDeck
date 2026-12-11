@@ -113,8 +113,8 @@ export function BackupSettings({ perform }: { perform: Performer }) {
         <span>
           <strong>Lokaal opgeslagen in SQLite</strong>
           <small>
-            Maak een back-up van de gekoppelde map <code>/data</code> voor
-            volledig herstel na een storing.
+            Maak een volledige gegevensback-up op de host. Die bevat ook de
+            wallpaper en lokaal opgeslagen integratie-instellingen.
           </small>
         </span>
       </div>

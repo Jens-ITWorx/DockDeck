@@ -29,6 +29,7 @@ export function App() {
   const [appsFilter, setAppsFilter] = useState<"all" | "new">("all");
   const [data, setData] = useState<DashboardPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | undefined>(undefined);
@@ -69,10 +70,11 @@ export function App() {
       try {
         await api.sync();
         await load();
-      } catch (syncError) {
-        setError(
-          syncError instanceof Error
-            ? syncError.message
+        setSyncError(null);
+      } catch (failure) {
+        setSyncError(
+          failure instanceof Error
+            ? failure.message
             : "De actuele status kon niet worden vernieuwd.",
         );
       } finally {
@@ -184,6 +186,7 @@ export function App() {
         <Dashboard
           data={data}
           syncing={syncing}
+          refreshError={error ?? syncError}
           onSync={sync}
           onReorder={reorderDashboardItems}
           onSettings={(section = "apps", filter = "all") => {
@@ -202,6 +205,7 @@ export function App() {
             setPage("dashboard");
           }}
           syncing={syncing}
+          refreshError={error ?? syncError}
           onSync={sync}
           onChanged={load}
           notify={notify}

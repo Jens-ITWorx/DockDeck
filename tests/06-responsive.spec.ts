@@ -173,7 +173,7 @@ test("legt de finale Stitch-compositie op de canonieke viewports vast", async ({
   expect(await inferredAppIcons.count()).toBeGreaterThan(0);
   await expect(page.locator(".app-monogram")).toHaveCount(0);
 
-  const screenshotRoot = "docs/design/dockdeck-canon-v1/implementation";
+  const screenshotRoot = "docs/screenshots";
   if (testInfo.project.name === "desktop-chromium") {
     await page.screenshot({
       path: `${screenshotRoot}/dashboard-dark-desktop-1440x900.png`,
